@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<paths>
+    <!-- Camera ki photo aur contact photos app ke internal folder me rehti hain -->
+    <files-path name="contact_photos" path="contact_photos/" />
+    <cache-path name="cache" path="." />
+</paths>

@@ -1,0 +1,140 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
+
+    <!-- ===== CALL KARNE KI PERMISSIONS ===== -->
+    <!-- Asli call lagane ke liye (ACTION_CALL) -->
+    <uses-permission android:name="android.permission.CALL_PHONE" />
+    <!-- Phone ki state padhna — call aayi / chal rahi / kati, pata chalega -->
+    <uses-permission android:name="android.permission.READ_PHONE_STATE" />
+    <!-- Apna / SIM ka number padhna (Android 8+) -->
+    <uses-permission android:name="android.permission.READ_PHONE_NUMBERS" />
+    <!-- Aayi hui call uthana / kaatna (Android 8+) -->
+    <uses-permission android:name="android.permission.ANSWER_PHONE_CALLS" />
+    <!-- App apni calls khud manage kar sake (in-call UI ke liye) -->
+    <uses-permission android:name="android.permission.MANAGE_OWN_CALLS" />
+    <!-- Call ke dauraan mic use karna -->
+    <uses-permission android:name="android.permission.RECORD_AUDIO" />
+    <!-- Speaker / earpiece / bluetooth audio route badalna -->
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
+    <!-- Bluetooth headset se call (Android 12+) -->
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30" />
+
+    <!-- ===== CONTACTS PERMISSIONS ===== -->
+    <uses-permission android:name="android.permission.READ_CONTACTS" />
+    <uses-permission android:name="android.permission.WRITE_CONTACTS" />
+    <!-- Contacts sync / account se judne ke liye -->
+    <uses-permission android:name="android.permission.GET_ACCOUNTS" />
+
+    <!-- ===== CALL LOG / HISTORY PERMISSIONS ===== -->
+    <uses-permission android:name="android.permission.READ_CALL_LOG" />
+    <uses-permission android:name="android.permission.WRITE_CALL_LOG" />
+
+    <!-- ===== BACKGROUND ME CHALNE KI PERMISSIONS ===== -->
+    <!-- Call ke time foreground service chalana -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
+    <!-- Android 14+ : phone-call type ki foreground service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_PHONE_CALL" />
+    <!-- Android 14+ : microphone type ki foreground service -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE" />
+    <!-- Phone band karke dobara on ho to service wapas start ho -->
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <!-- Screen band hone par bhi CPU jagaye rakhna (call ke liye) -->
+    <uses-permission android:name="android.permission.WAKE_LOCK" />
+    <!-- Battery optimization se bahar — taaki system background me app na maare.
+         Ye permission user ko Settings se deni hoti hai, code iske liye
+         seedha Settings page kholta hai (dekho Permissions.kt) -->
+    <uses-permission android:name="android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS" />
+    <!-- Doosri apps ke upar incoming-call screen dikhana -->
+    <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
+    <!-- Incoming call par full-screen notification (lock screen par bhi) -->
+    <uses-permission android:name="android.permission.USE_FULL_SCREEN_INTENT" />
+    <!-- Android 13+ : notifications dikhana (ongoing call, missed call) -->
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Exact time par kaam schedule karna (reminder / callback) -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
+
+    <!-- ===== PHOTO / MEDIA PERMISSIONS (contact profile photo ke liye) ===== -->
+    <!-- Android 13+ : gallery se contact ki photo chunna -->
+    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
+    <!-- Android 14+ : user ki chuni hui photos tak limited access -->
+    <uses-permission android:name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <!-- Android 12 aur neeche : gallery / storage se photo padhna -->
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
+    <!-- Camera se seedha photo kheench kar contact par lagana -->
+    <uses-permission android:name="android.permission.CAMERA" />
+
+    <!-- ===== AAM PERMISSIONS ===== -->
+    <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
+
+    <!-- Phone calls wala feature — Play Store / kuch devices ke liye -->
+    <uses-feature
+        android:name="android.hardware.telephony"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.camera"
+        android:required="false" />
+
+    <application
+        android:allowBackup="true"
+        android:label="@string/app_name"
+        android:supportsRtl="true"
+        android:theme="@style/Theme.LiquidGlassDialer">
+        <activity
+            android:name=".MainActivity"
+            android:exported="true"
+            android:windowSoftInputMode="adjustResize">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+            <!-- Doosri apps / browser se number mile to ye app dialer bane -->
+            <intent-filter>
+                <action android:name="android.intent.action.DIAL" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="tel" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.CALL" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <data android:scheme="tel" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="tel" />
+            </intent-filter>
+        </activity>
+
+        <!-- Background me call chalane wali foreground service -->
+        <service
+            android:name=".CallService"
+            android:exported="false"
+            android:foregroundServiceType="phoneCall|microphone" />
+
+        <!-- Camera se kheenche photo ko app tak lane ke liye FileProvider -->
+        <provider
+            android:name="androidx.core.content.FileProvider"
+            android:authorities="${applicationId}.fileprovider"
+            android:exported="false"
+            android:grantUriPermissions="true">
+            <meta-data
+                android:name="android.support.FILE_PROVIDER_PATHS"
+                android:resource="@xml/file_paths" />
+        </provider>
+
+        <!-- Phone restart hone ke baad background taiyaari wapas start -->
+        <receiver
+            android:name=".BootReceiver"
+            android:exported="true">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
+            </intent-filter>
+        </receiver>
+    </application>
+</manifest>
